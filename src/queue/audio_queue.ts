@@ -5,6 +5,7 @@ import { getDb } from "@/db/db";
 import { tasksTable } from "@/db/schema";
 import { Task } from "@/db/types";
 import { genParts, genVoiceFishAudio, genVoiceMinimax } from "@/lib/podcast/audio_parts";
+import { genVoiceCambAI } from "@/lib/podcast/audio_camb";
 import { genWhole } from "@/lib/podcast/audio_whole";
 import { taskGetStepItem, taskUpdateStepItem } from "@/lib/podcast/task";
 import { TaskStatus } from "@/types/task";
@@ -75,6 +76,15 @@ export async function processAudioTask(task: Task) {
           concurrency: getPlatformConcurrencies()[platform],
           items: result.script,
           genFn: genVoiceFishAudio,
+          voiceOption_1: { id: userInputs.voice_id_1! },
+          voiceOption_2: { id: userInputs.voice_id_2! }
+        })
+        break
+      case Platform.CambAI:
+        audioResult = await genParts({
+          concurrency: getPlatformConcurrencies()[platform],
+          items: result.script,
+          genFn: genVoiceCambAI,
           voiceOption_1: { id: userInputs.voice_id_1! },
           voiceOption_2: { id: userInputs.voice_id_2! }
         })

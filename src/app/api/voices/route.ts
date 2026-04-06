@@ -8,13 +8,16 @@ export async function GET(req: NextRequest) {
     const ret = {
     }
     if (process.env.MINIMAX_ENABLED) {
-        ret['minimaxi'] = await getMinimaxVoices()
+        try { ret['minimaxi'] = await getMinimaxVoices() } catch (e) { console.error('Failed to get Minimax voices:', e); ret['minimaxi'] = [] }
     }
     if (process.env.GEMINI_ENABLED) {
         ret['gemini'] = geminiVoices
     }
     if (process.env.FISH_AUDIO_ENABLED) {
-        ret['fish_audio'] = await getFishAudioVoices(languages)
+        try { ret['fish_audio'] = await getFishAudioVoices(languages) } catch (e) { console.error('Failed to get Fish Audio voices:', e); ret['fish_audio'] = [] }
+    }
+    if (process.env.CAMBAI_ENABLED) {
+        try { ret['cambai'] = await getCambAIVoices() } catch (e) { console.error('Failed to get CAMB AI voices:', e); ret['cambai'] = [] }
     }
     return respSuccess(ret)
 }
@@ -90,7 +93,9 @@ async function getMinimaxVoices() {
         throw new Error(`Failed to get minimaxi voices, status: ${response.status}, body: ${response.data?.slice(0, 100)}`)
     }
     const jd = response.data
-    // console.log(jd)
+    if (!jd.system_voice) {
+        return []
+    }
     const ret = jd.system_voice.map(v => {
         return {
             id: v.voice_id,
@@ -98,6 +103,35 @@ async function getMinimaxVoices() {
             description: '',
         }
     })
+    await setCache(cacheKey, ret, 60 * 60 * 24)
+    return ret
+}
+
+async function getCambAIVoices() {
+    const cacheKey = 'cambai_voices'
+    const cache = await getCache(cacheKey)
+    if (cache) {
+        return cache
+    }
+
+    const apiKey = process.env.CAMBAI_API_KEY
+    if (!apiKey) {
+        return []
+    }
+
+    const response = await getAxiosInstance().get('https://client.camb.ai/apis/list-voices', {
+        headers: { 'x-api-key': apiKey },
+        timeout: 90000,
+    })
+    if (response.status != 200) {
+        throw new Error(`Failed to get CAMB AI voices, status: ${response.status}`)
+    }
+
+    const ret = response.data.map(v => ({
+        id: String(v.id),
+        name: v.voice_name,
+        description: v.gender === 1 ? 'Male' : v.gender === 2 ? 'Female' : '',
+    }))
     await setCache(cacheKey, ret, 60 * 60 * 24)
     return ret
 }

@@ -49,6 +49,7 @@ export enum Platform {
   Minimax = 'minimaxi',
   Gemini = 'gemini',
   FishAudio = 'fish_audio',
+  CambAI = 'cambai',
 }
 
 export type VoiceOption = {

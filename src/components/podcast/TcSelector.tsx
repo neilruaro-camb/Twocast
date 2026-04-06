@@ -10,7 +10,7 @@ export interface OptionItem {
   render?: (option: OptionItem) => React.ReactNode;
 }
 
-export function TcSelector({value, onChange, options, title}: {title?: string, value: string, onChange: (value: string) => void, options: OptionItem[]}) {
+export function TcSelector({value, onChange, options, title, emptyMessage}: {title?: string, value: string, onChange: (value: string) => void, options: OptionItem[], emptyMessage?: string}) {
     const [isOpen, setIsOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const containerRef = useRef<HTMLDivElement>(null);
@@ -116,7 +116,7 @@ export function TcSelector({value, onChange, options, title}: {title?: string, v
                   ))
                 ) : (
                   <div className="px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-500 dark:text-gray-400 text-center">
-                    No results found
+                    {emptyMessage || 'No results found'}
                   </div>
                 )}
               </div>

@@ -7,6 +7,7 @@ export function getPlatformDefaultVoices(lang?: string): Record<Platform | strin
         [Platform.FishAudio + '_custom']: { voiceId_1: 'c7cbda1c101c4ce8906c046f01eca1a2', voiceId_2: '5c353fdb312f4888836a9a5680099ef0' },
         [Platform.Gemini]: { voiceId_1: 'Puck', voiceId_2: 'Kore' },
         [Platform.Minimax]: { voiceId_1: 'Chinese (Mandarin)_Stubborn_Friend', voiceId_2: 'Arrogant_Miss' },
+        [Platform.CambAI]: { voiceId_1: '147320', voiceId_2: '147320' },
     }
     if (lang == 'en') {
         platformDefaultVoices[Platform.FishAudio].voiceId_1 = '802e3bc2b27e49c2995d23ef70e6ac89'
@@ -23,6 +24,7 @@ export function getPlatformConcurrencies(): Record<Platform | string, number> {
         [Platform.FishAudio + '_custom']: 5,
         [Platform.Gemini]: 1,
         [Platform.Minimax]: 1,
+        [Platform.CambAI]: 5,
     }
     return platformConcurrencies
 }

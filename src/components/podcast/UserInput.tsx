@@ -36,6 +36,7 @@ export function UserInput({ onSubmitSuccess }: UserInputProps) {
   const [outputLanguage, setOutputLanguage] = useState('auto');
   const [voices, setVoices] = useState({});
   const [voiceOptions, setVoiceOptions] = useState([]);
+  const [voicesLoading, setVoicesLoading] = useState(true);
   const [selectType, setSelectType] = useState(SelectType.Select);
   const [playingVoiceId, setPlayingVoiceId] = useState<string | null>(null);
   const audioRefs = useRef<{ [key: string]: HTMLAudioElement | null }>({});
@@ -58,6 +59,7 @@ export function UserInput({ onSubmitSuccess }: UserInputProps) {
     { id: Platform.Gemini, label: 'Gemini', icon: '🤖' },
     { id: Platform.FishAudio, label: 'Fish Audio', icon: '🐟' },
     { id: Platform.FishAudio + '_custom', label: 'Fish Audio (Custom)', icon: '🐟' },
+    { id: Platform.CambAI, label: 'CAMB AI', icon: '🔊' },
   ]
   const lngOpt2OptionItem = (lngs: any[]) => {
     const audoOpt = [{
@@ -77,6 +79,7 @@ export function UserInput({ onSubmitSuccess }: UserInputProps) {
     [Platform.Gemini]: lngOpt2OptionItem(geminiLng),
     [Platform.FishAudio]: lngOpt2OptionItem(fishAudioLng),
     [Platform.FishAudio + '_custom']: lngOpt2OptionItem(fishAudioLng),
+    [Platform.CambAI]: lngOpt2OptionItem(geminiLng),
   }
   const platformDefaultVoices = getPlatformDefaultVoices(i18n.language)
 
@@ -89,11 +92,13 @@ export function UserInput({ onSubmitSuccess }: UserInputProps) {
 
   useEffect(() => {
     const fetchVoices = async () => {
+      setVoicesLoading(true)
       const resp = await apiRequest({
         url: '/api/voices',
         method: 'GET',
       })
       setVoices(resp.data.data)
+      setVoicesLoading(false)
     }
     fetchVoices()
   }, []);
@@ -393,8 +398,8 @@ export function UserInput({ onSubmitSuccess }: UserInputProps) {
               setVoiceId_2('');
             }
           }} options={platforms} title={t('platform')} />
-          {selectType == SelectType.Select && <TcSelector value={voiceId_1} onChange={setVoiceId_1} options={voiceOptions} title={t('voice_1')} />}
-          {selectType == SelectType.Select && <TcSelector value={voiceId_2} onChange={setVoiceId_2} options={voiceOptions} title={t('voice_2')} />}
+          {selectType == SelectType.Select && <TcSelector value={voiceId_1} onChange={setVoiceId_1} options={voiceOptions} title={t('voice_1')} emptyMessage={voicesLoading ? 'Loading voices...' : undefined} />}
+          {selectType == SelectType.Select && <TcSelector value={voiceId_2} onChange={setVoiceId_2} options={voiceOptions} title={t('voice_2')} emptyMessage={voicesLoading ? 'Loading voices...' : undefined} />}
           {selectType == SelectType.Input && <input type="text" value={voiceId_1} onChange={(e) => setVoiceId_1(e.target.value)} placeholder="Voice id" className="w-full sm:w-32 px-3 sm:px-4 py-2 sm:py-3 text-sm bg-gradient-to-br from-white/90 to-white/60 dark:from-gray-800/90 dark:to-gray-900/60 backdrop-blur-sm border-0 rounded-lg sm:rounded-xl focus:outline-none focus:ring-0 text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 resize-none" style={{ boxShadow: 'inset 0 4px 20px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4)' }} />}
           {selectType == SelectType.Input && <input type="text" value={voiceId_2} onChange={(e) => setVoiceId_2(e.target.value)} placeholder="Voice id" className="w-full sm:w-32 px-3 sm:px-4 py-2 sm:py-3 text-sm bg-gradient-to-br from-white/90 to-white/60 dark:from-gray-800/90 dark:to-gray-900/60 backdrop-blur-sm border-0 rounded-lg sm:rounded-xl focus:outline-none focus:ring-0 text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 resize-none" style={{ boxShadow: 'inset 0 4px 20px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.4)' }} />}
           <TcSelector value={outputLanguage} onChange={setOutputLanguage} options={languages[platform as Platform]} title={t('output_language')} />
